@@ -1,0 +1,27 @@
+cabal-version:      2.4
+name:               tiny-memo
+version:            0.1.0.0
+license:            NONE
+author:             kitamoo
+maintainer:         ayaka20111005@yahoo.co.jp
+build-type:         Simple
+extra-doc-files:    CHANGELOG.md
+common warnings
+    ghc-options: -Wall
+
+executable tiny-memo
+    import:           warnings
+    main-is:          Main.hs
+    build-depends:    base ^>=4.18.3.0
+    hs-source-dirs:   app
+    default-language: Haskell2010
+    build-depends:
+        base ^>=4.18.0.0,
+        wai,
+        warp,
+        wai-extra,
+        http-types,
+        aeson,
+        bytestring,
+        text,
+        directory
