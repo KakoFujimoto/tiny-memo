@@ -1,42 +1,78 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE DeriveGeneric #-}
 
 module Main (main) where
 
-import Network.Wai (Application, responseLBS, pathInfo, requestMethod)
-import Network.HTTP.Types (status200, status404, methodGet)
+import Network.Wai 
+( Application
+, responseLBS
+, pathInfo
+, requestMethod
+, strictRequestBody
+)
+import Network.HTTP.Types 
+( status200
+, status404
+, status400
+, methodGet
+, methodPost
+)
 import Network.Wai.Handler.Warp (run)
 
--- リクエストを受けてレスポンスを返す関数
+import Data.Aeson (ToJSON, FromJSON, encode, eitherDecode)
+import GHC.Generics (Generic)
+import qualified Data, ByteString.Lazy as BL
+import Data.Text (pack)
+import Data.Text.Encoding (encodeUtf8)
+
+data Memo = Memo
+  { memoId  :: Int
+  , content :: String
+  }
+  deriving (Show, Generic)
+
+instance ToJSON Memo
+instance FromJSON Memo
+
+sampleMemos :: [Memo]
+sampleMemos =
+  [ Memo 1 "Learn Haskell"
+  , Memo 2 "Build tiny memo API"
+  ]
+
 app :: Application
 app req respond =
-    case (requestMethod req, pathInfo req) of
+  case (requestMethod req, pathInfo req) of
 
-        -- GET /
-        (methodGet, []) ->
+    (methodGet, []) ->
+      respond $
+        responseLBS
+          status200
+          [("Content-Type", "text/plain; charset=utf-8")]
+          "Tiny Memo API"
+
+    (methodPost, ["memos"]) -> do
+      body <- strictRequestBody req
+      case eitherDecode body of
+        Left err ->
             respond $
-                responseLBS
-                    status200
-                    [("Content-Type", "text/plain; charset=utf-8")]
-                    "Tiny Memo API"
+              responseLBS
+                status400
+                [("Content-Type", "text/plain; charset=utf-8")]
+                (BL.fromStrict $ encodeUtf8 $ pack err)
+        Right memo ->
+          respond $
+            status200
+            [("Content-Type", "application/json")]
+            (encode (memo :: Memo))
 
-        -- GET /memos
-        (methodGet, ["memos"]) ->
-            respond $
-                responseLBS
-                    status200
-                    [("Content-Type", "text/plain; charset=utf-8")]
-                    "No memos yet."
+    _ ->
+      respond $
+        responseLBS
+          status404
+          [("Content-Type", "text/plain; charset=utf-8")]
+          "Not Found"
 
-        -- その他
-        _ ->
-            respond $
-                responseLBS
-                    status404
-                    [("Content-Type", "text/plain; charset=utf-8")]
-                    "Not Found"
-
-
--- 実行の入り口
 main :: IO ()
 main = do
   putStrLn "Starting server on http://localhost:8080"
