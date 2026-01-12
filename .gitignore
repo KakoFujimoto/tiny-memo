@@ -1,0 +1,24 @@
+# cabal build artifacts
+dist-newstyle/
+
+# cabal local files
+.cabal-sandbox/
+cabal.sandbox.config
+
+# GHC artifacts
+*.hi
+*.o
+*.dyn_o
+*.dyn_hi
+*.prof
+*.hp
+*.eventlog
+
+# executable
+tiny-memo.exe
+tiny-memo
+
+# editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
