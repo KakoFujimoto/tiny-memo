@@ -3,25 +3,25 @@
 
 module Main (main) where
 
-import Network.Wai 
-( Application
-, responseLBS
-, pathInfo
-, requestMethod
-, strictRequestBody
-)
-import Network.HTTP.Types 
-( status200
-, status404
-, status400
-, methodGet
-, methodPost
-)
+import Network.Wai
+  ( Application
+  , responseLBS
+  , pathInfo
+  , requestMethod
+  , strictRequestBody
+  )
+import Network.HTTP.Types
+  ( status200
+  , status404
+  , status400
+  , methodGet
+  , methodPost
+  )
 import Network.Wai.Handler.Warp (run)
 
 import Data.Aeson (ToJSON, FromJSON, encode, eitherDecode)
 import GHC.Generics (Generic)
-import qualified Data, ByteString.Lazy as BL
+import qualified Data.ByteString.Lazy as BL
 import Data.Text (pack)
 import Data.Text.Encoding (encodeUtf8)
 
@@ -51,20 +51,29 @@ app req respond =
           [("Content-Type", "text/plain; charset=utf-8")]
           "Tiny Memo API"
 
+    (methodGet, ["memos"]) ->
+      respond $
+        responseLBS
+          status200
+          [("Content-Type", "application/json")]
+          (encode sampleMemos)
+
     (methodPost, ["memos"]) -> do
       body <- strictRequestBody req
       case eitherDecode body of
         Left err ->
-            respond $
-              responseLBS
-                status400
-                [("Content-Type", "text/plain; charset=utf-8")]
-                (BL.fromStrict $ encodeUtf8 $ pack err)
+          respond $
+            responseLBS
+              status400
+              [("Content-Type", "text/plain; charset=utf-8")]
+              (BL.fromStrict $ encodeUtf8 $ pack err)
+
         Right memo ->
           respond $
-            status200
-            [("Content-Type", "application/json")]
-            (encode (memo :: Memo))
+            responseLBS
+              status200
+              [("Content-Type", "application/json")]
+              (encode (memo :: Memo))
 
     _ ->
       respond $
